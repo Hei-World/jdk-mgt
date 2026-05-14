@@ -81,3 +81,27 @@ rm -rf ~/.cargo/registry/src/ # 释放 ~96MB
 
 rm -rf ~/.cargo/registry/ # 释放 ~111MB，下次 build 重下
 cargo clean 是最立竿见影的做法，且不影响其他 Rust 项目。
+
+明白了，纯 Rust 相关的。以下是全局 Rust 缓存的情况：
+Rust 全局可清理内容
+位置 大小 说明 建议
+~/.cargo/registry/src/ 96 MB 下载的 crate 源码（解压后） 可安全清，下次 build 自动重新解压
+~/.cargo/registry/cache/ 15 MB crate 压缩包缓存 可清，下次重下
+~/.cargo/.global-cache 90 KB cargo 元数据缓存 可忽略
+~/.rustup/downloads/ 0B 工具链下载文件（已自动清理） 无需操作
+~/.rustup/ 1.3 GB 完整的 Rust 工具链 ⚠️ 保留，除非你卸载 Rust
+实际建议
+
+# 最安全——只清 crate 源码缓存（保留压缩包，下次无需重新下载）
+
+rm -rf ~/.cargo/registry/src/ # 释放 ~96MB
+
+# 彻底清 crate 缓存（下次全部重下）
+
+rm -rf ~/.cargo/registry/cache/ # 释放 ~15MB
+
+# 一起清
+
+rm -rf ~/.cargo/registry/ # 释放 ~111MB
+.rustup/（1.3G）不要动，那是 rustc/rustup/cargo 工具链本身，不是缓存。如果你确实不打算用 Rust 了才会需要 rustup self uninstall。
+另外项目里的 target/（1.1G）是项目构建产物，cargo clean 即可，不影响其他项目。
