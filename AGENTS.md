@@ -48,3 +48,36 @@ cargo test                # 运行测试（仅有 version.rs 中的单元测试�
 
 - `docs/设计文档.md` 部分内容是前瞻性设计（如 `self-update`、`info` 命令、`corretto` 发行版、brew 安装）
 - **以实际代码为准**，设计文档仅作参考
+
+### 项目构建产物：
+
+# 清理 target 目录（释放 1.1GB，下次 rebuild）
+
+cargo clean
+
+# 仅清理 debug 产物，保留 release
+
+rm -rf target/debug/
+全局 crate 缓存（~/.cargo/registry/）：
+
+- 这些是所有 Rust 项目共享的，不建议频繁清理
+- 如需清理：rm -rf ~/.cargo/registry/cache/（下次构建重新下载）
+  Rust 工具链（~/.rustup/）：
+- 1.3GB 中包含 rustc、rust-std、rust-docs 等组件
+- 查看已安装组件：rustup component list --installed
+- 你的系统安装了一个工具链：stable-aarch64-apple-darwin（标准配置）
+- 这个一般不清理，除非要卸载 Rust：rustup self uninstall
+  快速清理建议（如果磁盘紧张）：
+
+# 最安全——只清项目自身编译产物
+
+cargo clean # 释放 ~1.1GB
+
+# 进阶——清理全局包缓存源码但保留压缩包
+
+rm -rf ~/.cargo/registry/src/ # 释放 ~96MB
+
+# 彻底（不保留压缩包）
+
+rm -rf ~/.cargo/registry/ # 释放 ~111MB，下次 build 重下
+cargo clean 是最立竿见影的做法，且不影响其他 Rust 项目。
